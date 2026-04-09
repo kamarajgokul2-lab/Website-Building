@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Update Stock</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f1f3f6;
+      margin: 0;
+    }
+
+    .navbar {
+      background: #2874f0;
+      color: white;
+      padding: 15px;
+      font-size: 20px;
+    }
+
+    .box {
+      width: 300px;
+      margin: 80px auto;
+      background: white;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      border-radius: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #fb641b;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e55300;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">Update Stock</div>
+
+<div class="box">
+  <h3>Increase Product Stock</h3>
+
+  <input id="id" placeholder="Product ID">
+  <input id="qty" placeholder="Quantity to Add">
+
+  <button onclick="updateStock()">Update</button>
+</div>
+
+<script>
+function updateStock(){
+  let id = document.getElementById("id").value;
+  let qty = document.getElementById("qty").value;
+
+  if(!id || !qty){
+    alert("Fill all fields");
+    return;
+  }
+
+  fetch("update_stock.php",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/x-www-form-urlencoded"
+    },
+    body:`id=${id}&qty=${qty}`
+  })
+  .then(res=>res.text())
+  .then(data=>{
+    alert(data);
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Signup</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to right, #eef2f3, #dfe9f3);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:30px;
+  width:350px;
+  border-radius:10px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.2);
+  text-align:center;
+}
+
+.card h2{
+  margin-bottom:20px;
+}
+
+/* INPUT */
+.input-box{
+  width:100%;
+  margin:15px 0;
+}
+
+.input-box input{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-bottom:2px solid #ccc;
+  outline:none;
+}
+
+/* BUTTON */
+.signup-btn{
+  width:100%;
+  padding:12px;
+  background:#6c63ff;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  margin-top:15px;
+}
+
+.signup-btn:hover{
+  background:#5a52d6;
+}
+
+.links{
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <h2>Register</h2>
+
+  <div class="input-box">
+    <input id="name" placeholder="Name">
+  </div>
+
+  <div class="input-box">
+    <input id="email" placeholder="Email">
+  </div>
+
+  <div class="input-box">
+    <input id="password" type="password" placeholder="Password">
+  </div>
+
+  <button class="signup-btn" onclick="signup()">Sign Up</button>
+
+  <div class="links">
+    Already have account? <a href="login.html">Login</a>
+  </div>
+
+</div>
+
+<script>
+
+function signup(){
+
+  let name = document.getElementById("name").value.trim();
+  let email = document.getElementById("email").value.trim();
+  let password = document.getElementById("password").value.trim();
+
+  // ✅ 1. Empty check
+  if(!name || !email || !password){
+    alert("Fill all fields");
+    return;
+  }
+
+  // ✅ 2. Gmail validation
+  if(!email.endsWith("@gmail.com")){
+    alert("Only Gmail (@gmail.com) allowed");
+    return;
+  }
+
+  fetch("signup.php",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/x-www-form-urlencoded"
+    },
+    body:`name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+  })
+  .then(res=>res.text())
+  .then(data=>{
+
+    if(data.trim() === "exists"){
+      alert("Email already registered ❌");
+    }
+    else if(data.trim() === "success"){
+      alert("Signup successful ✅");
+      window.location.href="login.html";
+    }
+    else{
+      alert("Signup failed");
+    }
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>

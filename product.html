@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Product</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f1f3f6;
+  margin: 0;
+}
+
+/* Main layout */
+.container {
+  display: flex;
+  gap: 30px;
+  padding: 30px;
+  background: white;
+}
+
+/* LEFT */
+.left {
+  flex: 1;
+}
+
+.main-img {
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* RIGHT */
+.right {
+  flex: 1;
+}
+
+.price {
+  font-size: 24px;
+  color: green;
+  font-weight: bold;
+}
+
+.stock {
+  margin: 10px 0;
+}
+
+/* Buttons */
+.btn {
+  padding: 12px 25px;
+  border: none;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+.cart-btn {
+  background: #ff9f00;
+}
+
+.buy-btn {
+  background: #fb641b;
+  color: white;
+}
+
+/* Sticky bottom bar */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: white;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.2);
+}
+
+/* Similar products */
+.similar {
+  padding: 20px;
+}
+
+.similar h3 {
+  margin-bottom: 15px;
+}
+
+.similar-list {
+  display: flex;
+  gap: 15px;
+  overflow-x: auto;
+}
+
+.card {
+  min-width: 180px;
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="left">
+    <img id="img" class="main-img" src="https://via.placeholder.com/400">
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <h2 id="name"></h2>
+    <div class="price" id="price"></div>
+    <div class="stock" id="stock"></div>
+  </div>
+
+</div>
+
+<!-- SIMILAR PRODUCTS -->
+<div class="similar">
+  <h3>Similar Products</h3>
+  <div class="similar-list" id="similar"></div>
+</div>
+
+<!-- STICKY BUTTONS -->
+<div class="bottom-bar">
+  <button class="btn cart-btn" onclick="addCart()">Add to Cart</button>
+  <button class="btn buy-btn" onclick="buyNow()">Buy Now</button>
+</div>
+
+<script>
+
+let id = new URLSearchParams(location.search).get("id");
+let product = {};
+
+fetch("get_product.php?id=" + id)
+.then(res => res.json())
+.then(p => {
+
+  product = p;
+
+  document.getElementById("name").innerText = p.name;
+  document.getElementById("price").innerHTML = "&#8377;" + p.price;
+
+  document.getElementById("img").src =
+    p.image || "https://via.placeholder.com/400";
+
+  if(p.stock <= 0){
+    document.getElementById("stock").innerText = "Out of Stock";
+  } else {
+    document.getElementById("stock").innerText =
+      p.stock + " bags left hurry up!";
+  }
+
+});
+
+/* SIMILAR PRODUCTS (dummy for now) */
+let similar = document.getElementById("similar");
+
+for(let i=1;i<=5;i++){
+  similar.innerHTML += `
+    <div class="card">
+      <img src="https://via.placeholder.com/150">
+      <p>Bag ${i}</p>
+      <p>&#8377;${1000+i*100}</p>
+    </div>
+  `;
+}
+
+/* CART LOGIC */
+function addCart(){
+
+  if(product.stock <= 0){
+    alert("Out of stock");
+    return;
+  }
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let existing = cart.find(item => item.id == product.id);
+
+  if(existing){
+    existing.qty += 1;
+  } else {
+    cart.push({
+  id: product.id,
+  name: product.name,
+  price: product.price,
+  image: product.image,
+  qty: 1
+});
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  alert("Added to cart");
+}
+
+function buyNow(){
+  addCart();
+  location.href = "cart.html";
+}
+
+</script>
+
+</body>
+</html>

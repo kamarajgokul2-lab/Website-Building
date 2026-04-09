@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Orders</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f1f3f6;
+  margin: 0;
+}
+
+.navbar {
+  background: #2874f0;
+  color: white;
+  padding: 15px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.container {
+  padding: 20px;
+}
+
+.order-box {
+  background: white;
+  display: flex;
+  gap: 20px;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  align-items: center;
+}
+
+.order-img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+}
+
+.order-details {
+  flex: 1;
+}
+
+.title {
+  font-weight: bold;
+}
+
+.price {
+  margin: 5px 0;
+  font-weight: bold;
+}
+
+.status {
+  color: green;
+  font-weight: bold;
+}
+
+.date {
+  font-size: 14px;
+  color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">My Orders</div>
+
+<div class="container">
+  <div id="list"></div>
+</div>
+
+<script>
+
+let user_id = localStorage.getItem("user_id");
+let list = document.getElementById("list");
+
+if(!user_id){
+  alert("Please login first");
+  location.href = "login.html";
+}
+
+fetch("get_orders.php?user_id=" + user_id)
+.then(res => res.json())
+.then(data => {
+
+  let html = "";
+
+  if(data.length === 0){
+    list.innerHTML = "<h3>No orders yet</h3>";
+    return;
+  }
+
+  data.forEach(o => {
+
+    // ✅ FIXED IMAGE (from DB)
+    let img = o.image ? o.image : "images/default.png";
+
+    // ✅ Safe date
+    let orderDate = new Date(o.date);
+    let deliveryDate = new Date(orderDate);
+    deliveryDate.setDate(orderDate.getDate() + 7);
+
+    let formattedDate = deliveryDate.toDateString();
+
+    html += `
+    <div class="order-box">
+
+      <img src="${img}" class="order-img">
+
+      <div class="order-details">
+        <div class="title">${o.name || "Product"} (Order #${o.id})</div>
+        <div class="price">&#8377;${o.total}</div>
+        <div class="status">Delivered on ${formattedDate}</div>
+        <div class="date">Ordered on ${o.date}</div>
+      </div>
+
+    </div>`;
+  });
+
+  list.innerHTML = html;
+
+});
+
+</script>
+
+</body>
+</html>

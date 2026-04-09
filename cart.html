@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Cart</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f1f3f6;
+  margin: 0;
+}
+
+/* Navbar */
+.navbar {
+  background: #2874f0;
+  color: white;
+  padding: 15px;
+  font-size: 20px;
+}
+
+/* Layout */
+.container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Left side */
+.cart-items {
+  flex: 2;
+}
+
+/* Right side */
+.price-box {
+  flex: 1;
+  background: white;
+  padding: 15px;
+  height: fit-content;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Cart item */
+.item {
+  background: white;
+  display: flex;
+  gap: 15px;
+  padding: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.item img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+}
+
+.details {
+  flex: 1;
+}
+
+.title {
+  font-weight: bold;
+}
+
+.price {
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.qty {
+  margin-top: 10px;
+}
+
+.qty button {
+  padding: 5px 10px;
+  margin: 0 5px;
+}
+
+/* Buttons */
+.remove {
+  color: red;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* Place order */
+.place-btn {
+  width: 100%;
+  padding: 12px;
+  background: #fb641b;
+  color: white;
+  border: none;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.place-btn:hover {
+  background: #e55300;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">My Cart</div>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="cart-items" id="cart"></div>
+
+  <!-- RIGHT -->
+  <div class="price-box">
+    <h3>Price Details</h3>
+    <p>Total Items: <span id="count">0</span></p>
+    <p>Total Price: <b id="total">&#8377;0</b></p>
+    <button class="place-btn" onclick="placeOrder()">Place Order</button>
+  </div>
+
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let cartDiv = document.getElementById("cart");
+
+function renderCart(){
+  let html = "";
+  let total = 0;
+
+  cart.forEach((item,index)=>{
+
+    // ✅ safe calculation
+    let price = Number(item.price) || 0;
+    let qty = Number(item.qty) || 1;
+
+    total += price * qty;
+
+    // ✅ FIXED IMAGE LOGIC
+    let img = item.image ? item.image : "images/default.png";
+
+    html += `
+    <div class="item">
+
+      <img src="${img}">
+
+      <div class="details">
+        <div class="title">${item.name || "Product"}</div>
+        <div class="price">&#8377;${price}</div>
+
+        <div class="qty">
+          <button onclick="changeQty(${index},-1)">-</button>
+          ${qty}
+          <button onclick="changeQty(${index},1)">+</button>
+        </div>
+
+        <div class="remove" onclick="removeItem(${index})">Remove</div>
+      </div>
+
+    </div>`;
+  });
+
+  cartDiv.innerHTML = html;
+  document.getElementById("total").innerHTML = "&#8377;" + total;
+  document.getElementById("count").innerText = cart.length;
+}
+
+function changeQty(i,val){
+  cart[i].qty = (cart[i].qty || 1) + val;
+
+  if(cart[i].qty <= 0){
+    cart.splice(i,1);
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+function removeItem(i){
+  cart.splice(i,1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+function placeOrder(){
+  let user_id = localStorage.getItem("user_id");
+
+  if(!user_id){
+    alert("Please login first");
+    location.href = "login.html";
+    return;
+  }
+
+  fetch("place_order.php",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/x-www-form-urlencoded"
+    },
+    body:`user_id=${user_id}&cart=${encodeURIComponent(JSON.stringify(cart))}`
+  })
+  .then(res=>res.text())
+  .then(()=>{
+    alert("Order placed!");
+    localStorage.removeItem("cart");
+    location.href="orders.html";
+  });
+}
+
+renderCart();
+
+</script>
+
+</body>
+</html>
